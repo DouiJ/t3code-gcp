@@ -38,14 +38,17 @@ Be accurate about what is open:
 Reduce exposure by allowing SSH only through Identity-Aware Proxy:
 
 ```bash
+# 1. add the IAP rule
 gcloud compute firewall-rules create allow-ssh-iap \
   --network default --direction INGRESS --allow tcp:22 \
   --source-ranges 35.235.240.0/20
-gcloud compute firewall-rules delete default-allow-ssh      # after confirming IAP works
-gcloud compute ssh t3code-vm --zone us-central1-a --tunnel-through-iap
+# 2. prove it works BEFORE deleting anything (this must print IAP-OK)
+gcloud compute ssh t3code-vm --zone us-central1-a --tunnel-through-iap --command "echo IAP-OK"
+# 3. only if step 2 printed IAP-OK:
+gcloud compute firewall-rules delete default-allow-ssh default-allow-rdp
 ```
 
-IAP also needs your account to have the IAP-secured Tunnel User role. Once Tailscale works, you can also delete the SSH rules entirely and use `tailscale ssh` or plain SSH over the tailnet.
+IAP also needs your account to have the IAP-secured Tunnel User role. Once Tailscale works, you can also delete the SSH rules entirely and use Tailscale SSH (`sudo tailscale up --ssh`) or plain SSH over the tailnet. Test that before deleting the IAP rule, so you always keep one working way in.
 
 ## Hardening applied (and what was left alone)
 
@@ -57,7 +60,7 @@ GCP secures its data centres and hypervisor. **Everything inside the VM is yours
 | No service account, no scopes | Code on the VM cannot fetch GCP tokens |
 | Key-only SSH, no root login, no X11, 3 auth attempts, 30 s grace (`setup-vm.sh`) | Shrinks the SSH attack surface |
 | `t3 up --no-lan` so the T3 service listens on `127.0.0.1` only | With `--lan` it listens on every interface and is reachable by other machines in the same VPC |
-| Credential folders (`~/.claude`, `~/.codex`, `~/.gemini`, `~/.config/gh`, `~/.t3`) set to `700` | Other local users cannot read tokens |
+| Credential folders (`~/.claude`, `~/.codex`, `~/.gemini`, `~/.config/gh`, `~/.t3`) set to `700` (re-run `setup-vm.sh`, or `chmod 700` them, **after** you sign in, because the script only changes folders that already exist) | Other local users cannot read tokens |
 | Ubuntu unattended security updates (on by default on the image) | Patches land automatically |
 | vTPM and integrity monitoring (on by default for this image) | Boot-time tamper detection |
 
@@ -93,12 +96,12 @@ Shutting down from inside leaves the VM in `TERMINATED`, the same as `gcloud com
 - Never copy `.env` files, production credentials or personal tokens to the VM. Create dev-only credentials.
 - The Claude, Codex and Antigravity logins live in plain text under `~/.claude`, `~/.codex` and `~/.gemini`, and disk snapshots copy them. `gh auth login` stores a token under `~/.config/gh`. Treat the disk and any snapshot as sensitive.
 - Pairing codes and T3 Connect links are passwords.
-- Prefer a repo-scoped deploy key per repository. A fine-grained token usually cannot reach a repo owned by a different personal account, and a deploy key needs the repo owner to add it. Any credential with write access also lets an agent push, even though both projects say agents must not. That rule depends on the agent following it, not on the credentials; use read-only deploy keys if you do not want pushes from the VM.
+- Prefer a repo-scoped deploy key per repository (the repo owner has to add it). Any credential with write access also lets an agent push, even if a project's rules say agents must not. That rule depends on the agent following it, not on the credentials; use read-only deploy keys if you do not want pushes from the VM.
 - Never run T3 Code as root.
 
 ## Databases
 
-Do not point test suites at a shared or production database from the VM. If a project restricts how its database may be used, honour that here too and let database-backed suites skip rather than pointing them at a real database. If you later provision a throwaway Postgres on the VM, use credentials that exist only there.
+Do not point test suites at a shared or production database from the VM. Honour any restrictions a project puts on its database, and let database-backed suites skip rather than pointing them at a real database. If you later provision a throwaway Postgres on the VM, use credentials that exist only there.
 
 ## Backups
 

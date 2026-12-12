@@ -192,7 +192,7 @@ The T3 service starts at boot, so after Start the phone app reconnects in a minu
 - SSH is IAP-only (step 6), key-only, no root login (`setup-vm.sh`), and the T3 service listens on localhost only unless you used `--lan`. fail2ban and a host firewall are deliberately not added; see [cost-and-safety.md](cost-and-safety.md#hardening-applied-and-what-was-left-alone). The default SSH user has passwordless `sudo`, so "not root" limits mistakes, not a determined or compromised agent.
 - The VM has no service account, so agents cannot get GCP tokens from it.
 - Agent logins sit in plain text under `~/.claude`, `~/.codex` and `~/.gemini`, and disk snapshots copy them.
-- Do not put private or gated data on the VM without the owner's agreement.
+- Do not put sensitive data on the VM without the owner's agreement.
 - See [cost-and-safety.md](cost-and-safety.md).
 
 ## 15. When you are done

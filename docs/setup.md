@@ -39,6 +39,8 @@ It installs, in order:
 
 It is safe to re-run. It takes about 3–4 minutes.
 
+**Read what you run.** The script downloads and runs vendor install scripts straight from their websites (NodeSource, Tailscale, T3 Code, Antigravity, `uv`). That is how those tools document installing, but it means you are trusting those sites. Open the URLs in a browser first if you want to review them.
+
 ### Sending the script to the VM from Windows
 
 `gcloud compute ssh` on Windows does not forward piped stdin, so `ssh ... < script.sh` sends an empty file, and `gcloud compute scp` can fail on `~` paths. Send the script inside the command as base64:

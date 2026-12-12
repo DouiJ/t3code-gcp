@@ -45,7 +45,7 @@ fi
 
 echo "==> Node ${NODE_MAJOR}"
 if ! command -v node >/dev/null || [ "$(node -p 'process.versions.node.split(".")[0]')" != "$NODE_MAJOR" ]; then
-  curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | sudo -E bash -
+  curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | sudo bash -
   $APT install nodejs
 fi
 if command -v corepack >/dev/null; then
@@ -105,9 +105,10 @@ LoginGraceTime 30
 ClientAliveInterval 300
 ClientAliveCountMax 2
 CONF
-if sudo sshd -t; then sudo systemctl reload ssh; else echo "WARNING: sshd config invalid; removing hardening file" >&2; sudo rm -f /etc/ssh/sshd_config.d/10-hardening.conf; fi
+if sudo sshd -t; then sudo systemctl reload ssh || sudo systemctl restart ssh.socket || true; else echo "WARNING: sshd config invalid; removing hardening file" >&2; sudo rm -f /etc/ssh/sshd_config.d/10-hardening.conf; fi
+# Only folders that already exist can be changed. Re-run this script after signing in to the agents.
 for d in "$HOME/.claude" "$HOME/.codex" "$HOME/.gemini" "$HOME/.config/gh" "$HOME/.t3"; do
-  [ -d "$d" ] && chmod 700 "$d"
+  if [ -d "$d" ]; then chmod 700 "$d"; fi
 done
 
 echo "==> Keep the user service alive after logout"

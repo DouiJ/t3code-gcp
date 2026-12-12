@@ -4,15 +4,15 @@ Example numbers from one real run, plus how to measure your own workload. Your p
 
 ## Example results on the VM
 
-Ubuntu 24.04, `e2-standard-2` (2 vCPU, 8 GB), measured once each with `/usr/bin/time`. Peak is the **largest single process**, not the sum.
+Ubuntu 24.04, `e2-standard-2` (2 vCPU, 8 GB), measured once each with `/usr/bin/time` and rounded here. Peak is the **largest single process**, not the sum.
 
-| Task | Wall time | Peak RAM (one process) | Exit |
-|---|---|---|---|
-| TypeScript front-end type-check | 38.5 s | ~1.16 GB | 0 |
-| TypeScript back-end type-check (`tsc`, placeholder DB URL) | 17.3 s | ~0.68 GB | 0 |
-| Node unit tests (`node --test`, concurrency 1) | 181 s | ~0.59 GB | 0 |
-| Python test suite, small (510 tests) | 67 s | ~0.46 GB | 0 |
-| Python test suite, larger (1,150 tests) | 233 s | ~0.49 GB | one failure caused by Linux case-sensitive paths |
+| Task | Wall time | Peak RAM (one process) |
+|---|---|---|
+| Large TypeScript type-check | under 1 minute | ~1.2 GB |
+| Smaller TypeScript type-check | under 30 seconds | ~0.7 GB |
+| JavaScript unit tests, run one file at a time | about 3 minutes | ~0.6 GB |
+| Python test suite, a few hundred tests | about 1 minute | ~0.5 GB |
+| Python test suite, about a thousand tests | about 4 minutes | ~0.5 GB |
 
 At idle, with the T3 service, Tailscale and three agent CLIs installed but not working, `free -h` showed about 1 GB in use and the 4 GB swapfile untouched.
 

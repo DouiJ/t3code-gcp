@@ -36,7 +36,7 @@ Private network; nothing is exposed publicly. The hosted web app (`app.t3.codes`
    ```bash
    sudo tailscale up
    sudo tailscale set --operator="$USER"     # already done by setup-vm.sh
-   t3 up --lan                               # only for Tailscale: listens on all interfaces
+   t3 up --lan                               # only for Tailscale: listens on all interfaces (check the upstream docs, as it may not be needed with `--tailscale`)
    t3 pair --tailscale                       # prints a pairing code / QR
    ```
 4. In the phone app, add the environment using the pairing code or scan the QR.

@@ -25,7 +25,7 @@ Check each command's flags with `--help` (for example `t3 project add --help`), 
 
 - **Read each project's own agent rules first** (`AGENTS.md`, `CLAUDE.md`, a contributing guide). They apply on the VM exactly as they do elsewhere, including off-limits paths and "no commits by agents" rules.
 - **Never copy `.env` files, production credentials or personal tokens to the VM.** If a project needs a database or API key to run something, create development-only credentials that exist only there. If you only need to type-check or run unit tests, a placeholder value set in the shell for one command is often enough, which is what many CI setups do. Do not create or edit `.env` files unless the project says to.
-- **Private or gated data stays off the VM** unless its owner agrees. Git-ignored data folders do not arrive with a clone, which is usually what you want.
+- **Sensitive or restricted data stays off the VM** unless its owner agrees. Git-ignored data folders do not arrive with a clone, which is usually what you want.
 - If a repo belongs to someone else, ask them before putting it on a cloud VM. T3 Connect also passes agent traffic through T3's relay; use Tailscale instead if that is a concern.
 
 ## Credentials for cloning
@@ -37,7 +37,7 @@ gh auth login --web --git-protocol https     # note the one-time code, enter it 
 gh auth setup-git
 ```
 
-**Tradeoff:** this gives every agent on the VM your GitHub access, including write access to every repo that account can reach. A narrower option is a **deploy key per repository** (the repo owner adds it; use a read-only key if you do not want pushes from the VM). A fine-grained token usually cannot reach a repo owned by a different personal account.
+**Tradeoff:** this gives every agent on the VM your GitHub access, including write access to every repo that account can reach. A narrower option is a **deploy key per repository** (the repo owner adds it; use a read-only key if you do not want pushes from the VM).
 
 ## Clone and install
 
