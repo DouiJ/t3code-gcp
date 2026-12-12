@@ -1,0 +1,40 @@
+name: Bug or wrong instruction
+description: A script fails, or a doc step does not work as written
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not paste secrets.** Remove tokens, pairing codes, sign-in links, API keys, GCP project IDs, billing IDs, IP addresses and emails before submitting.
+  - type: input
+    id: step
+    attributes:
+      label: Where did it go wrong?
+      description: The doc and step, or the script and line.
+      placeholder: "docs/guide-walkthrough.md, step 7"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Command output (redacted)
+      render: shell
+  - type: input
+    id: env
+    attributes:
+      label: Your setup
+      description: Machine type, OS image, where you ran gcloud (Cloud Shell, Windows, macOS, Linux).
+      placeholder: "e2-standard-2, ubuntu-2404-lts, gcloud on Windows"
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: I removed all secrets and identifying details from this report
+          required: true

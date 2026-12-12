@@ -1,10 +1,39 @@
 # t3code-gcp
 
+[![CI](https://github.com/DouiJ/t3code-gcp/actions/workflows/ci.yml/badge.svg)](https://github.com/DouiJ/t3code-gcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![ShellCheck](https://img.shields.io/badge/shell-shellcheck%20clean-brightgreen.svg)](.github/workflows/ci.yml)
+
 Run [T3 Code](https://github.com/pingdotgg/t3code) on a Google Compute Engine VM and drive your coding agents (Claude Code, Codex, Antigravity) from your phone, with your own computer switched off.
 
-This repo is a setup guide plus two scripts. It is not affiliated with T3 Code or Google. The `t3` commands come from the official T3 Code docs (`docs/user/remote-access.md`, `background-service.md`, `install.md` in the T3 Code repo). Re-check them there if something has changed.
+> **Disclaimer.** This is an unofficial community guide. It is not affiliated with or endorsed by T3 Code, Google, Anthropic, OpenAI or Tailscale. The `t3` commands come from the official T3 Code docs (`docs/user/remote-access.md`, `background-service.md`, `install.md` in the T3 Code repo), so re-check them there if something has changed. The scripts create billable cloud resources and run `sudo`; read them before running them. Prices are estimates from a published catalog and may change.
 
-**Start here:** [docs/guide-walkthrough.md](docs/guide-walkthrough.md) is the full walkthrough, in order, with nothing personal in it.
+## Quick start
+
+```bash
+# 1. Create the VM (from Cloud Shell or any machine with gcloud signed in)
+PROJECT_ID=<your-project-id> ./scripts/gcp-create-vm.sh
+
+# 2. SSH in (IAP) and bootstrap it
+gcloud compute ssh t3code-vm --zone us-central1-a --tunnel-through-iap
+./scripts/setup-vm.sh
+
+# 3. Sign in to your agents, then link the VM to your phone
+claude; codex; agy
+t3 up --no-lan && t3 connect
+```
+
+This is the short version. Follow the **[full walkthrough](docs/guide-walkthrough.md)** the first time: it covers billing, a budget alert, restricting SSH, signing in, adding your projects and testing from your phone.
+
+## Contents
+
+- [What you get](#what-you-get)
+- [Turn the VM on and off](#turn-the-vm-on-and-off-to-save-money)
+- [Sizing and cost](#sizing-and-cost)
+- [Docs](#docs)
+- [Contributing, security and license](#contributing-security-and-license)
+- [Layout](#layout)
+- [Rules of thumb](#rules-of-thumb)
 
 ## What you get
 
@@ -66,16 +95,20 @@ E2 machines get no sustained-use discount, and a stopped VM does not pay for com
 - [docs/measured-usage.md](docs/measured-usage.md): how to measure your own workload, with example numbers.
 - [docs/troubleshooting.md](docs/troubleshooting.md): common failures.
 
-## License
+## Contributing, security and license
 
-MIT. See [LICENSE](LICENSE).
+- Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). Please never include secrets or identifying details.
+- Found a security problem? Do not open a public issue. See [SECURITY.md](SECURITY.md).
+- Please follow the [code of conduct](CODE_OF_CONDUCT.md).
+- Released under the [MIT License](LICENSE).
 
 ## Layout
 
 ```
 scripts/gcp-create-vm.sh   create the VM, disk and (no) firewall changes
-scripts/setup-vm.sh        install Node, pnpm, git, Tailscale, t3, agent CLIs, swap
+scripts/setup-vm.sh        install Node, pnpm, git, gh, Tailscale, t3, agent CLIs, swap, SSH hardening
 docs/                      guides
+.github/                   CI, issue and pull request templates, link checker
 ```
 
 ## Rules of thumb

@@ -1,0 +1,25 @@
+name: Docs improvement or correction
+description: Something is unclear, outdated or missing
+labels: ["documentation"]
+body:
+  - type: markdown
+    attributes:
+      value: Prices, menu names and tool flags change. Corrections with a source link are especially welcome. Do not paste secrets or identifying details.
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      placeholder: "docs/cost-and-safety.md"
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What should change, and why?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source (optional)
+      placeholder: "https://..."

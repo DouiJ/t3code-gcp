@@ -69,12 +69,14 @@ echo "==> T3 Code (t3 CLI)"
 if ! command -v t3 >/dev/null && [ ! -x "$HOME/.local/bin/t3" ]; then
   curl -fsSL https://t3.codes/install.sh | sh
 fi
+# shellcheck disable=SC2016  # the single quotes are intentional: $PATH must stay literal in ~/.profile
 grep -q '.local/bin' "$HOME/.profile" || echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.profile"
 export PATH="$HOME/.local/bin:$PATH"
 
 echo "==> Agent CLIs"
 mkdir -p "$HOME/.npm-global"
 npm config set prefix "$HOME/.npm-global"
+# shellcheck disable=SC2016  # intentional literal $PATH
 grep -q '.npm-global/bin' "$HOME/.profile" || echo 'export PATH="$HOME/.npm-global/bin:$PATH"' >> "$HOME/.profile"
 export PATH="$HOME/.npm-global/bin:$PATH"
 npm install -g @anthropic-ai/claude-code @openai/codex
